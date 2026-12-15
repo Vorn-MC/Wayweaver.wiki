@@ -1,0 +1,24 @@
+## Current release line
+
+| Wayweaver | Minecraft | Loader | Java | Fabric API | Jar |
+| --- | --- | --- | --- | --- | --- |
+| 2.1.0-beta.1 | 26.1.2 | Fabric Loader 0.20.1+ | 25 | 0.155.5+26.1.2 | `wayweaver-2.1.0-beta.1.jar` |
+| 2.1.0-beta.1 | 26.2 | Fabric Loader 0.20.1+ | 25 | 0.161.2+26.2 | `wayweaver-mc26.2-2.1.0-beta.1.jar` |
+| 2.1.0-beta.1 | 26.3 | Fabric Loader 0.20.1+ | 25 | 0.169.4+26.3 | `wayweaver-mc26.3-2.1.0-beta.1.jar` |
+| 2.1.0-beta.1 | 26.4 | Fabric Loader 0.20.1+ | 25 | 0.169.4+26.4 | `wayweaver-mc26.4-2.1.0-beta.1.jar` |
+
+Fabric Language Kotlin 1.14.4 or newer is required on every version.
+
+## Loaders
+
+Wayweaver currently targets Fabric only. Forge and NeoForge are planned for a later phase; there is no Forge build yet.
+
+## Side
+
+The mod runs on the logical server and on the client. Install it on both sides for multiplayer.
+
+## Version policy
+
+Wayweaver is in early development. The mod ID, data namespace and configuration format can change between major versions. Version 2.0.0 changed the namespace from `roads` to `wayweaver`; 2.1.0 added terrain-adaptive routing and multi-version 26.x builds without changing the namespace.
+
+See the [support matrix](https://vorn-mc.github.io/wikis/support-matrix/) for every Vorn-MC mod.

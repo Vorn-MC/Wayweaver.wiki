@@ -1,0 +1,44 @@
+All commands require permission level 2 (gamemaster or moderator). `/wayweaver` is the only command root.
+
+| Command | Description |
+| --- | --- |
+| `/wayweaver status` | Settlement, road, scan and pathfinding counters |
+| `/wayweaver settlements` | List discovered settlements; output is capped at 80 lines |
+| `/wayweaver list` | List roads, their status and failure reason; output is capped at 80 lines |
+| `/wayweaver nearest` | Show the nearest discovered settlement and its connected road count |
+| `/wayweaver generate` | Queue pathfinding for the next planned road immediately |
+| `/wayweaver rescan [clear]` | Rescan the configured area, optionally clearing the network first |
+| `/wayweaver clear confirm` | Delete the whole road network |
+| `/wayweaver reload` | Reload `config/wayweaver/config.json` and re-resolve structures |
+| `/wayweaver save` | Force a save of the network |
+| `/wayweaver debug <id>` | Dump a road's waypoints and modes; take the ID from `/wayweaver list` |
+| `/wayweaver deletenear` | Delete the nearest road within 128 blocks of the player; player only |
+
+## Examples
+
+```text
+/wayweaver status
+/wayweaver settlements
+/wayweaver list
+/wayweaver nearest
+/wayweaver rescan
+/wayweaver rescan true
+/wayweaver generate
+/wayweaver debug 12
+/wayweaver deletenear
+/wayweaver reload
+/wayweaver save
+/wayweaver clear confirm
+```
+
+## Command notes
+
+- `/wayweaver rescan true` clears the network before scanning. Use it when you changed `structuresToConnect` or want a clean graph.
+- `/wayweaver clear confirm` deletes the network data, not the road blocks already placed in the world. Back up the world before using it.
+- `/wayweaver generate` only queues the next planned road. It does not create a new connection by itself.
+- `/wayweaver deletenear` removes the nearest network segment within 128 blocks of the player. It does not undo the blocks already placed by that segment.
+- `/wayweaver reload` reads the configuration again and re-resolves `structuresToConnect`. Existing roads are not rebuilt.
+
+## Reload behaviour
+
+If the configuration file is missing, Wayweaver writes a default file. If the file is malformed, Wayweaver falls back to defaults and logs the failure. New planning and construction use the new values after a reload.

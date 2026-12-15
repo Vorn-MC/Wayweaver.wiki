@@ -1,0 +1,59 @@
+## Build
+
+You need JDK 25. The Gradle wrapper downloads Gradle 9.8.2.
+
+```bash
+./gradlew build
+```
+
+The default build targets Minecraft 26.1.2 and writes the jar to `build/libs/`. Build another supported family with the matching Fabric API:
+
+```bash
+./gradlew build -Pmc_version=26.4 -Pfabric_api_version=0.169.4+26.4
+```
+
+The build uses Kotlin DSL and the versions in `gradle/libs.versions.toml`.
+
+## Tests
+
+```bash
+./gradlew test
+```
+
+The tests cover the pure Kotlin core: geometry, graph, planning, terrain adaptation, configuration and persistence helpers. Run the build for every supported version when you change version-specific code.
+
+## Source layout
+
+```text
+src/main/kotlin/                 shared Kotlin core
+src/main/java/                   Fabric entrypoint and common mixins
+src/versions/legacy/             26.1 and 26.2 feature registration, data and mixins
+src/versions/modern/             26.3 and 26.4 feature registration, data and mixins
+```
+
+The `legacy` and `modern` source sets are selected from `mc_version` in `build.gradle.kts`. Keep version-specific API calls there and keep the Kotlin core free of Minecraft imports.
+
+## Checks
+
+CI runs the reusable Fabric build, a 26.1–26.4 build matrix and the metadata lint on every pull request. Run the build locally before pushing when a JDK 25 is available.
+
+## Conventions
+
+Read [Vorn-MC/.github/AGENTS.md](https://github.com/Vorn-MC/.github/blob/main/AGENTS.md). The shared rules apply:
+
+- English only in code, comments, commit messages and documentation.
+- Small, focused commits.
+- Push the working branch after every commit so CI runs early.
+- Never push directly to `main`; open the pull request early.
+
+## Changes
+
+- Keep the mod ID and data namespace `wayweaver` in sync with `fabric.mod.json`, the mixin config, the feature IDs and `data/wayweaver`.
+- Update `CHANGELOG.md` for behaviour or configuration changes.
+- Update the wiki page when a feature, option or command changes.
+- Add or update a test in `src/test/kotlin/dev/vornmc/wayweaver/` when you change pathfinding, planning, graph or configuration logic.
+- When adding a Minecraft version, update the build matrix, the version source set and the supported-versions page.
+
+## Issues
+
+Report bugs with the Wayweaver version, Minecraft version, Fabric Loader version, the full log and the configuration file.

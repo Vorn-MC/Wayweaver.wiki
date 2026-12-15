@@ -1,0 +1,76 @@
+Wayweaver runs on the logical server. It keeps a road network per level in saved data, plans connections between settlements, and builds one segment at a time.
+
+## 1. Settlement scan
+
+Wayweaver resolves `structuresToConnect` against the structure registry. Tags and exact IDs are supported. It keeps only structures with random-spread placement, because those have a predictable placement grid.
+
+The first scan covers `initialScanRadius` blocks around the world spawn. The world is divided into 512-block regions, scanned 16 regions at a time on a worker thread. A dynamic scan later checks regions near players when `enableDynamicDiscovery` is on.
+
+## 2. Network graph
+
+Each settlement becomes a node with its position, structure ID, exits and building bounds. Nearby settlements are merged. The planner:
+
+- connects the closest pairs first;
+- skips pairs that already have a road, that would cross an existing road, or that lie behind another settlement;
+- optionally adds secondary links when they are shorter than `secondaryRoadDistancePercent` of the main limit and the detour is worthwhile;
+- optionally adds branch roads that split an existing road at a junction node;
+- limits active roads per settlement with `maxRoadsPerSettlement`.
+
+The graph and segment state are stored in the level's saved data under the `wayweaver` namespace.
+
+## 3. Terrain routing
+
+The default terrain-first pipeline has three stages:
+
+1. A cached cost field records relief, slope, ravine and peak metrics around the route.
+2. A direction-aware strict A* search follows the surface, rejects sheer side slopes, penalizes water and relief, and respects `maxRoadGradePercent`.
+3. A validated smoother rounds corners without cutting through terrain or structures.
+
+When a direct climb is too steep, the search can contour around the hill or use a switchback with `switchbackGradePercent` and `switchbackStepSize`. `curveSmoothingPasses` controls the final corner passes.
+
+The earlier routing mode is still available with `enableTerrainAdaptiveRoads=false`. It uses the same `pathfindingStepSize`, `maxHeightStep`, `slopeAvoidanceStrength`, `waterAvoidanceStrength` and `roadStraightness` controls.
+
+## 4. Elevation, terraces and retaining walls
+
+The elevation planner smooths the surface profile and creates one-block elevation waypoints. With `enableRoadTerraces` on, the road stays flat for at least `minRoadTerraceLength` blocks before changing height.
+
+Small cuts stay open and can receive retaining walls up to `retainingWallHeight`. Cuts deeper than `maxOpenCutDepth` are capped instead of carving a deep trench.
+
+## 5. Bridges, viaducts and tunnels
+
+The planner detects water, valleys and mountains along the route:
+
+- **Bridges** span water and valleys. They can have arches, piers, railings and lanterns.
+- **Viaducts** span deeper valleys between high rims. They use `minViaductDrop`, `minViaductLength`, `maxViaductRimDelta` and their own arch and pier spacing.
+- **Tunnels** are optional. When `enableMountainTunnels` is on, they can have portals, supports and lanterns.
+
+## 6. Road surfaces
+
+The builder places the road with the configured width and style:
+
+- **Natural roads** follow the local ground and mix the biome main material with the biome accent material.
+- **Artificial roads** use the planned elevation and keep foundations filled to the ground.
+- **Biome palettes** cover grass, podzol, sand, red sand, snow, mud, moss, stone bricks, mossy stone bricks, sandstone, red sandstone and matching wood families.
+
+Weathering, variation, slabs and foundations are configurable. Natural roads use `naturalRoadDensityPercent` and `naturalRoadEdgeDensityPercent` to control their surface mix.
+
+## 7. Decorations
+
+The decoration pass adds:
+
+- lampposts along artificial roads, or fence waypoints on natural roads;
+- buoys on water crossings;
+- distance signs and welcome signs at road ends;
+- crossroads with lamps and signposts.
+
+## 8. Protection
+
+Wayweaver does not cut through structure pieces. It also keeps trees out of the road corridor and clears snow from the road surface. These protections are applied through the worldgen feature and two Java mixins, so they work for both natural and artificial roads.
+
+## 9. Persistence and safety
+
+The network is saved in the level's `SavedData` as JSON encoded through an NBT byte array. The byte array avoids the 65,535-byte limit of an NBT string, so large networks survive a save. Older string saves still load.
+
+Unknown fields are ignored and missing fields fall back to defaults. Existing roads are not rebuilt when you change the configuration; only new planning and construction use the new values.
+
+A malformed configuration file falls back to defaults instead of preventing the server from starting. The structure template palette cache is guarded by a mixin because structure generation can run on worker threads.

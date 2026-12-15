@@ -1,0 +1,14 @@
+## Authors
+
+- **VornMC** — maintainer
+- **YoannDev90** — creator and lead developer
+
+## Inspiration
+
+Wayweaver is a feature-parity reimplementation of **Countered's Settlement Roads**. The configuration layout is inspired by the original mod. Wayweaver is an independent implementation for modern Minecraft and Fabric, with a Kotlin core and Java mixins.
+
+- [Countered's Settlement Roads on Modrinth](https://modrinth.com/mod/countereds-settlement-roads)
+
+## Licence
+
+Wayweaver is released under **CC0-1.0**. See [LICENSE](https://github.com/Vorn-MC/Wayweaver/blob/main/LICENSE).

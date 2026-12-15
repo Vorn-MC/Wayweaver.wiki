@@ -1,0 +1,47 @@
+## Does Wayweaver replace villages or structures?
+
+No. It reads the structure registry and builds roads between structures. It does not change structure placement.
+
+## Does it work with datapacks?
+
+Yes, as long as the datapack adds structures with random-spread placement. Add their tag or exact ID to `structuresToConnect`.
+
+## Does it work on a server?
+
+Yes. Install it on the server and on every client. The mod runs on both sides.
+
+## Does it work in an existing world?
+
+Yes, but only new planning and construction use Wayweaver. Existing roads are not rebuilt when you change the configuration.
+
+## Can I remove roads?
+
+The network can be cleared with `/wayweaver clear confirm`, and the nearest segment can be removed with `/wayweaver deletenear`. Neither command undoes blocks already placed in the world. Back up the world before testing, and use a world editor or a backup if you need to undo a road.
+
+## Why is the first scan slow?
+
+The initial scan covers a large radius around spawn in 512-block regions. It runs in batches on a worker thread to keep the server responsive. Lower `initialScanRadius` for a faster first scan.
+
+## Can I connect only specific structures?
+
+Yes. Set `structuresToConnect` to a comma-separated list of tags and IDs, for example `#minecraft:village,minecraft:pillager_outpost`.
+
+## Why doesn't `/roads` work?
+
+Wayweaver 2.0.0 registers only `/wayweaver`. The old `/roads` and `/settlementroads` command names were removed so there is one command tree.
+
+## Does it work with other road mods?
+
+It is not designed to coordinate with other road mods. Back up the world and test on a copy first.
+
+## Which jar do I need for 26.3 or 26.4?
+
+Use the matching versioned jar: `wayweaver-mc26.3-...` for 26.3 and `wayweaver-mc26.4-...` for 26.4. The default `wayweaver-...` jar targets 26.1.2.
+
+## Is Forge supported?
+
+Not yet. The current release is Fabric only. Forge and NeoForge are planned for a later phase.
+
+## Why do roads take a long time to appear?
+
+Planning is asynchronous. The scanner finds settlements first, then the planner queues roads and the pathfinder builds one segment at a time. `/wayweaver status` and `/wayweaver list` show the current state. You can run `/wayweaver generate` to queue the next road immediately.
